@@ -8,6 +8,13 @@
       "when": 1795721770665,
       "tag": "0000_restrict_coaches_slots_select",
       "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "7",
+      "when": 1795721834321,
+      "tag": "0001_payments_parent_insert_pending_only",
+      "breakpoints": true
     }
   ]
 }
