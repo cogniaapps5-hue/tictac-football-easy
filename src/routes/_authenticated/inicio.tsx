@@ -19,6 +19,7 @@ import { RecordatoriosAdmin } from "@/components/tictac/Recordatorios";
 import { ReportesAdmin } from "@/components/tictac/Reportes";
 import { ContratosAdmin } from "@/components/tictac/Contratos";
 import { InicioPadre } from "@/components/tictac/InicioPadre";
+import { HistoricoIngresos } from "@/components/tictac/HistoricoIngresos";
 import { useSesion, useSaludo, pesos, proximoEntrenamiento } from "@/lib/session";
 import { esSuperAdmin } from "@/lib/suscripcion";
 
@@ -275,6 +276,8 @@ function InicioAdmin() {
           </div>
         </div>
       </Tarjeta>
+
+      <HistoricoIngresos />
 
       <Tarjeta destacada>
         <div className="flex items-center gap-3">
