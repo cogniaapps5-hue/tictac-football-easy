@@ -16,8 +16,7 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog";
 import { SelectorFecha } from "@/components/tictac/SelectorFecha";
-
-const TALLAS = ["S", "M", "L", "XL", "Otro"];
+import { AYUDA_TALLAS, TALLAS_POLERA } from "@/lib/tallas";
 
 export type AlumnoEditable = {
   id: string;
@@ -37,6 +36,7 @@ export type AlumnoEditable = {
 export function EditarAlumno({ alumno }: { alumno: AlumnoEditable }) {
   const queryClient = useQueryClient();
   const [abierto, setAbierto] = useState(false);
+  const [sinTalla, setSinTalla] = useState(false);
   const [form, setForm] = useState({
     name: alumno.name,
     rut: alumno.rut ?? "",
@@ -53,6 +53,7 @@ export function EditarAlumno({ alumno }: { alumno: AlumnoEditable }) {
     mutationFn: async () => {
       const nombre = form.name.trim();
       if (!nombre) throw new Error("El nombre no puede quedar vacío");
+      if (!form.jersey_size) throw new Error("Elige una talla de polera");
       const anio = form.birth_date ? Number(form.birth_date.slice(0, 4)) : null;
       const { error } = await supabase
         .from("players")
@@ -127,20 +128,27 @@ export function EditarAlumno({ alumno }: { alumno: AlumnoEditable }) {
               />
             </div>
             <div className="space-y-2">
-              <Label className="text-base">Talla de polera</Label>
+              <Label className="text-base">Talla de polera <span className="text-danger">*</span></Label>
               <div className="flex flex-wrap gap-3">
-                {TALLAS.map((t) => (
+                {TALLAS_POLERA.map((t) => (
                   <Button
                     key={t}
                     type="button"
                     variant={form.jersey_size === t ? "accion" : "neutro"}
                     size="medio"
-                    onClick={() => setForm({ ...form, jersey_size: t })}
+                    onClick={() => {
+                      setForm({ ...form, jersey_size: t });
+                      setSinTalla(false);
+                    }}
                   >
                     {t}
                   </Button>
                 ))}
               </div>
+              <p className="text-base text-muted-foreground">{AYUDA_TALLAS}</p>
+              {sinTalla ? (
+                <p className="text-base font-semibold text-danger">Elige una talla de polera</p>
+              ) : null}
             </div>
             <div className="space-y-2">
               <Label className="text-base">Condiciones médicas</Label>
@@ -193,7 +201,14 @@ export function EditarAlumno({ alumno }: { alumno: AlumnoEditable }) {
               variant="alerta"
               size="grande"
               disabled={guardar.isPending}
-              onClick={() => guardar.mutate()}
+              onClick={() => {
+                if (!form.jersey_size) {
+                  setSinTalla(true);
+                  toast.error("Elige una talla de polera");
+                  return;
+                }
+                guardar.mutate();
+              }}
             >
               {guardar.isPending ? <Loader2 className="animate-spin" /> : <Save />}
               {guardar.isPending ? "Guardando..." : "Guardar cambios"}

@@ -17,6 +17,7 @@ import {
 } from "@/components/ui/dialog";
 import { edadDesde, grupoPorEdad } from "@/lib/carga-masiva-utils";
 import { SelectorFecha } from "@/components/tictac/SelectorFecha";
+import { AYUDA_TALLAS, TALLAS_POLERA } from "@/lib/tallas";
 import { borrarBorrador, guardarBorrador, leerBorrador } from "@/lib/almacenamiento";
 import {
   matricularAlumno,
@@ -24,7 +25,6 @@ import {
   type ResultadoMatricula,
 } from "@/lib/matricula.functions";
 
-const TALLAS = ["S", "M", "L", "XL", "Otro"];
 const GRUPOS = { iniciados: "Grupo 1", intermedios: "Grupo 2", avanzados: "Grupo 3" };
 
 const VACIO = {
@@ -35,7 +35,7 @@ const VACIO = {
   nombre_alumno: "",
   rut_alumno: "",
   fecha_nacimiento: "",
-  talla_polera: "M",
+  talla_polera: "",
   condiciones_medicas: "",
   training_tuesday: true,
   training_thursday: false,
@@ -125,6 +125,7 @@ export function MatriculaManual() {
     nombre_alumno: !form.nombre_alumno.trim(),
     rut_alumno: form.rut_alumno.replace(/\D/g, "").length < 6,
     fecha_nacimiento: !form.fecha_nacimiento,
+    talla_polera: !form.talla_polera,
   };
   const hayErrores = Object.values(faltan).some(Boolean);
 
@@ -246,9 +247,9 @@ export function MatriculaManual() {
               ) : null}
             </div>
             <div className="space-y-2">
-              <Label className="text-base">Talla de polera</Label>
+              <Label className="text-base">Talla de polera <span className="text-danger">*</span></Label>
               <div className="flex flex-wrap gap-3">
-                {TALLAS.map((t) => (
+                {TALLAS_POLERA.map((t) => (
                   <Button
                     key={t}
                     type="button"
@@ -260,6 +261,10 @@ export function MatriculaManual() {
                   </Button>
                 ))}
               </div>
+              <p className="text-base text-muted-foreground">{AYUDA_TALLAS}</p>
+              {tocado && faltan.talla_polera ? (
+                <p className="text-base font-semibold text-danger">Elige una talla de polera</p>
+              ) : null}
             </div>
             <div className="space-y-2">
               <Label className="text-base">Condiciones médicas (opcional)</Label>
